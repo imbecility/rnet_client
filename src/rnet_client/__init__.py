@@ -1,7 +1,7 @@
 from datetime import timedelta
 
 try:
-    from wreq import Client
+    from wreq import Client, Proxy
 except (ImportError, ModuleNotFoundError):
     raise ImportError('ВАЖНО установить: `uv add --upgrade wreq`')
 
@@ -17,6 +17,7 @@ def get_rnet_client(
         pool_idle_timeout: int = 90,
         pool_max_idle_per_host: int = 15,
         headers: dict[str, str] | None = None,
+        proxy: str | None = None,
         referer: bool = True,
         gzip: bool = True,
         brotli: bool = True,
@@ -58,6 +59,8 @@ def get_rnet_client(
     Returns:
        Client: сконфигурированный экземпляр клиента `wreq.Client`, готовый к использованию.
     """
+
+
     kwargs = dict(
         emulation=_wreq_randomizer.get_option(families=_normalize_browser_param(browser), latest_n=5),
         redirect=_custom_redirects(max_redirects=max_redirects, ignore_in_redirects=ignore_in_redirects),
@@ -76,6 +79,8 @@ def get_rnet_client(
         deflate=deflate,
         zstd=zstd,
     )
+    if proxy:
+        kwargs.update(proxies=[Proxy.http(proxy)])
     return Client(**kwargs)
 
 
